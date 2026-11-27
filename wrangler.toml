@@ -1,0 +1,9 @@
+name = "kontkon"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-03-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kontkon-db"
+database_id = "9153db26-40cd-49e8-93d3-b4add06e07df"
+migrations_dir = "migrations"

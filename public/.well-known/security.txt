@@ -1,0 +1,4 @@
+Contact: mailto:seguranca@kontkon.com.br
+Expires: 2027-11-27T23:59:59.000Z
+Preferred-Languages: pt-BR, en
+Canonical: https://kontkon.pages.dev/.well-known/security.txt

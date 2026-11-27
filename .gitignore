@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.wrangler/
+.env
+.env.*
+!.env.example
+.dev.vars
+.visual-audit/
+.skills-gates/
+*.pem
+*.key
+*.bak
+*.log
