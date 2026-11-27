@@ -92,3 +92,16 @@ export const CopyIcon: React.FC<IconProps> = ({ size = 20, className = '' }) => 
     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" vectorEffect="non-scaling-stroke" />
   </svg>
 );
+
+export const EyeIcon: React.FC<IconProps> = ({ size = 20, className = '' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" vectorEffect="non-scaling-stroke" />
+    <circle cx="12" cy="12" r="3" vectorEffect="non-scaling-stroke" />
+  </svg>
+);
+
+export const EyeOffIcon: React.FC<IconProps> = ({ size = 20, className = '' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+    <path d="m2 2 20 20M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 4.2A10.9 10.9 0 0 1 12 4c6.5 0 10 8 10 8a17.7 17.7 0 0 1-2.6 3.7M6.6 6.6C4 8.3 2 12 2 12s3.5 7 10 7c1.6 0 3.1-.4 4.4-1" vectorEffect="non-scaling-stroke" />
+  </svg>
+);

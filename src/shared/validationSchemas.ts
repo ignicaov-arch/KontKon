@@ -21,25 +21,34 @@ export function isValidCnpjDigits(raw: string): boolean {
   return Number(digits[12]) === d1 && Number(digits[13]) === d2;
 }
 
+export function optionalTrimmedText(maxLen: number) {
+  return z
+    .string()
+    .trim()
+    .max(maxLen)
+    .transform((s) => (s.length > 0 ? s.normalize('NFC') : undefined))
+    .optional();
+}
+
 export const registerSchema = z.object({
   name: cleanTextField(120),
-  email: z.string().trim().toLowerCase().email().max(180),
-  password: z.string().min(12, 'Minimo 12 caracteres').max(128),
-  crcRegister: z.string().trim().max(32).optional(),
-  officeName: z.string().trim().max(120).optional()
+  email: z.string().trim().toLowerCase().email('Informe um e-mail valido').max(180),
+  password: z.string().min(8, 'A senha deve conter no minimo 8 caracteres').max(128),
+  crcRegister: optionalTrimmedText(32),
+  officeName: optionalTrimmedText(120)
 }).strict();
 
 export const loginSchema = z.object({
-  email: z.string().trim().toLowerCase().email().max(180),
+  email: z.string().trim().toLowerCase().email('Informe um e-mail valido').max(180),
   password: z.string().min(1).max(128)
 }).strict();
 
 export const companyCreateSchema = z.object({
   cnpj: z.string().trim().refine(isValidCnpjDigits, 'CNPJ com digitos verificadores invalidos'),
   razaoSocial: cleanTextField(160),
-  nomeFantasia: z.string().trim().max(120).optional(),
+  nomeFantasia: optionalTrimmedText(120),
   regimeAtual: z.enum(['simples', 'presumido', 'real']),
-  cnaePrincipal: z.string().trim().max(20).optional(),
+  cnaePrincipal: optionalTrimmedText(20),
   ufSigla: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/),
   rbt12Cents: z.number().int().min(0).max(500_000_000_00),
   folha12Cents: z.number().int().min(0).max(500_000_000_00)

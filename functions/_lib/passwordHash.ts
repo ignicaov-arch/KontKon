@@ -1,4 +1,4 @@
-const PBKDF2_ITERATIONS = 210_000;
+export const PBKDF2_ITERATIONS = 100_000;
 const SALT_BYTES = 16;
 const HASH_BITS = 512;
 export const DUMMY_PASSWORD_HASH =
@@ -73,7 +73,7 @@ export async function verifyPassword(password: string, storedHash: string): Prom
   const parts = storedHash.split('$');
   if (parts.length !== 4 || parts[0] !== 'pbkdf2') return false;
   const iterations = Number(parts[1]);
-  if (!Number.isInteger(iterations) || iterations < 100_000 || iterations > 1_000_000) return false;
+  if (!Number.isInteger(iterations) || iterations < 100_000 || iterations > 100_000) return false;
   const salt = fromBase64(parts[2]);
   const expected = fromBase64(parts[3]);
   if (!salt || !expected || salt.length < 8 || expected.length !== HASH_BITS / 8) return false;

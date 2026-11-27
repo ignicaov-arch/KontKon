@@ -71,19 +71,18 @@ export const SimuladorRegimePage: React.FC<SimuladorRegimePageProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-3xl border border-slate-200 bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-bold text-[#111827]">Simulador Simples Nacional vs. Híbrido vs. Regime Regular</h2>
-            <p className="text-sm text-[#334155]">Avaliação completa de Fator R (28%), alíquota efetiva e crédito B2B.</p>
-          </div>
-          <div className={`rounded-2xl border px-4 py-2 text-sm font-semibold ${liveFatorRBps >= 2800 ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-amber-300 bg-amber-50 text-amber-900'}`}>
-            Fator R Atual: {formatBpsAsPct(liveFatorRBps)} {liveFatorRBps >= 2800 ? '(Elegível Anexo III)' : '(Abaixo de 28%)'}
+    <div className="space-y-5 lg:space-y-6">
+      <section className="rounded-[28px] border border-slate-200 bg-white p-4 sm:rounded-[32px] sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <p className="text-xs font-medium text-[#334155] sm:text-sm">
+            Informe RBT12, folha de salários, insumos com crédito e perfil B2B para comparar os 3 enquadramentos.
+          </p>
+          <div className={`rounded-xl border px-3.5 py-2 text-xs font-semibold sm:text-sm ${liveFatorRBps >= 2800 ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-amber-300 bg-amber-50 text-amber-900'}`}>
+            Fator R: {formatBpsAsPct(liveFatorRBps)} {liveFatorRBps >= 2800 ? '(Anexo III)' : '(< 28%)'}
           </div>
         </div>
 
-        <form onSubmit={handleSimulate} className="mt-5 space-y-4">
+        <form onSubmit={handleSimulate} className="mt-4 space-y-4">
           {error && <p role="alert" className="rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-800">{error}</p>}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
@@ -134,7 +133,7 @@ export const SimuladorRegimePage: React.FC<SimuladorRegimePageProps> = ({
             </div>
           </div>
           <div className="flex justify-end">
-            <button type="submit" disabled={loading} className="min-h-[48px] rounded-xl bg-[#005BB5] px-6 text-sm font-semibold text-white hover:bg-[#004994] disabled:opacity-60">
+            <button type="submit" disabled={loading} className="min-h-[48px] w-full rounded-xl bg-[#005BB5] px-6 text-sm font-semibold text-white hover:bg-[#004994] disabled:opacity-60 sm:w-auto">
               {loading ? 'Calculando Cenários...' : 'Calcular Melhor Regime'}
             </button>
           </div>

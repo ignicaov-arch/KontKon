@@ -18,9 +18,30 @@ export class ApiClientError extends Error {
   }
 }
 
+const FIELD_LABELS: Record<string, string> = {
+  name: 'Nome',
+  email: 'E-mail',
+  password: 'Senha',
+  crcRegister: 'Registro CRC',
+  officeName: 'Escritorio',
+  cnpj: 'CNPJ',
+  razaoSocial: 'Razao Social'
+};
+
 async function parseApiError(res: Response): Promise<string> {
   try {
-    const data = (await res.json()) as { error?: string; message?: string; details?: string };
+    const data = (await res.json()) as {
+      error?: string;
+      message?: string;
+      details?: string;
+      issues?: Array<{ path?: string; message?: string }>;
+    };
+    if (Array.isArray(data.issues) && data.issues.length > 0) {
+      const first = data.issues[0];
+      const field = first.path ? (FIELD_LABELS[first.path] ?? first.path) : '';
+      const msg = first.message || data.error || 'Dados invalidos';
+      return field ? `${field}: ${msg}` : msg;
+    }
     return data.error || data.message || data.details || `Erro HTTP ${res.status}`;
   } catch {
     return `Erro de comunicacao HTTP ${res.status}`;

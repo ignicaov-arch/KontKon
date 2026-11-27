@@ -8,6 +8,7 @@ interface CompanySelectorBarProps {
   companies: CompanyRecord[];
   selectedCompanyId: string;
   activeScenarioId: string;
+  showScenarios: boolean;
   onSelectCompany: (companyId: string) => void;
   onSelectScenario: (scenarioId: string) => void;
   onOpenAddCompany: () => void;
@@ -17,25 +18,29 @@ export const CompanySelectorBar: React.FC<CompanySelectorBarProps> = ({
   companies,
   selectedCompanyId,
   activeScenarioId,
+  showScenarios,
   onSelectCompany,
   onSelectScenario,
   onOpenAddCompany
 }) => (
-  <section aria-label="Contexto do cliente e cenários" className="no-print rounded-3xl border border-slate-200 bg-white p-6">
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-end">
-      <div className="lg:col-span-5">
-        <label htmlFor="active-company-select" className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-[#111827]">
-          <BuildingIcon size={18} />
-          <span>Cliente Ativo (Carteira CNPJ)</span>
+  <section
+    aria-label="Cliente ativo e cenários rápidos"
+    className="no-print rounded-[28px] border border-slate-200 bg-white p-4"
+  >
+    <div className={`grid grid-cols-1 gap-3 ${showScenarios ? 'lg:grid-cols-12 lg:items-end' : ''}`}>
+      <div className={showScenarios ? 'lg:col-span-5' : ''}>
+        <label htmlFor="active-company-select" className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-[#334155]">
+          <BuildingIcon size={16} />
+          <span>Vincular Cliente (Carteira CNPJ)</span>
         </label>
         <div className="flex gap-2">
           <select
             id="active-company-select"
-            className="ui-select"
+            className="ui-select min-w-0 flex-1"
             value={selectedCompanyId}
             onChange={(e) => onSelectCompany(e.target.value)}
           >
-            <option value="">Sem CNPJ vinculado (Simulação avulsa)</option>
+            <option value="">Simulação avulsa (sem CNPJ)</option>
             {companies.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.razaoSocial} ({formatCnpj(c.cnpj)})
@@ -47,41 +52,40 @@ export const CompanySelectorBar: React.FC<CompanySelectorBarProps> = ({
             onClick={onOpenAddCompany}
             title="Cadastrar novo CNPJ"
             aria-label="Cadastrar novo CNPJ"
-            className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-[#111827] hover:bg-slate-100"
+            className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-semibold text-[#111827] hover:bg-slate-100"
           >
             <PlusIcon size={18} />
-            <span className="hidden sm:inline">Novo CNPJ</span>
+            <span className="hidden sm:inline">CNPJ</span>
           </button>
         </div>
       </div>
 
-      <div className="lg:col-span-7">
-        <span className="mb-1.5 block text-sm font-semibold text-[#111827]">
-          Carregar Cenário Demonstrativo (1 clique)
-        </span>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {DEMO_SCENARIOS.map((sc) => {
-            const isActive = activeScenarioId === sc.id;
-            return (
-              <button
-                key={sc.id}
-                type="button"
-                onClick={() => onSelectScenario(sc.id)}
-                className={`min-h-[48px] rounded-2xl border px-3 py-2 text-left transition-colors ${
-                  isActive
-                    ? 'border-[#005BB5] bg-[#005BB5] text-white'
-                    : 'border-slate-300 bg-white text-[#111827] hover:bg-slate-100'
-                }`}
-              >
-                <div className="text-sm font-semibold leading-snug">{sc.label}</div>
-                <div className={`mt-0.5 text-xs leading-snug ${isActive ? 'text-blue-100' : 'text-[#475569]'}`}>
-                  {sc.subtitle}
-                </div>
-              </button>
-            );
-          })}
+      {showScenarios && (
+        <div className="lg:col-span-7">
+          <span className="mb-1.5 block text-xs font-semibold text-[#334155]">
+            Cenário pronto para testar este módulo:
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {DEMO_SCENARIOS.map((sc) => {
+              const isActive = activeScenarioId === sc.id;
+              return (
+                <button
+                  key={sc.id}
+                  type="button"
+                  onClick={() => onSelectScenario(sc.id)}
+                  className={`min-h-[44px] flex-1 basis-[110px] rounded-xl border px-3 py-2 text-center transition-colors ${
+                    isActive
+                      ? 'border-[#005BB5] bg-[#005BB5] text-white'
+                      : 'border-slate-300 bg-slate-50 text-[#111827] hover:bg-slate-100'
+                  }`}
+                >
+                  <div className="text-xs font-semibold sm:text-sm">{sc.label}</div>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   </section>
 );

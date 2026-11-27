@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { PBKDF2_ITERATIONS } from '../../functions/_lib/passwordHash.ts';
 import type { Env } from '../../functions/_lib/types.ts';
 import type { DatabaseSync } from 'node:sqlite';
 import { DEMO_SCENARIOS } from '../../src/domain/fixtures/demoScenarios.ts';
@@ -368,5 +369,44 @@ describe('Request Specs Reais (D1 SQLite + API Edge + 5 Contratos Hostis AppSec)
       })
     }));
     expect(csrfAttempt.status).toBe(403);
+  });
+
+  it('Cadastro Edge workerd: respeita teto PBKDF2 <= 100k, aceita senha 8+ e opcionais vazios, e retorna issues 400 para senha curta', async () => {
+    expect(PBKDF2_ITERATIONS).toBeLessThanOrEqual(100_000);
+
+    const shortPass = await dispatchEdgeRequest(env, makeReq('/api/auth/register', {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': '198.51.100.88' },
+      body: JSON.stringify({
+        name: 'Marina Contadora',
+        email: 'marina@contabil.com.br',
+        password: '1234567'
+      })
+    }));
+    expect(shortPass.status).toBe(400);
+    const shortBody = await shortPass.json() as { issues: Array<{ path: string }> };
+    expect(shortBody.issues.some((i) => i.path === 'password')).toBe(true);
+
+    const validEdgeReg = await dispatchEdgeRequest(env, makeReq('/api/auth/register', {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': '198.51.100.89' },
+      body: JSON.stringify({
+        name: 'Marina Contadora',
+        email: 'marina@contabil.com.br',
+        password: 'Senha8Ok',
+        crcRegister: '',
+        officeName: ''
+      })
+    }));
+    expect(validEdgeReg.status).toBe(201);
+    const cookie = extractSessionCookie(validEdgeReg);
+    expect(cookie).toContain('__Host-session=');
+
+    const loginBack = await dispatchEdgeRequest(env, makeReq('/api/auth/login', {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': '198.51.100.89' },
+      body: JSON.stringify({ email: 'marina@contabil.com.br', password: 'Senha8Ok' })
+    }));
+    expect(loginBack.status).toBe(200);
   });
 });

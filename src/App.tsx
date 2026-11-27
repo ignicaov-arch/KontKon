@@ -5,6 +5,8 @@ import { apiClient } from './services/apiClient';
 import type { ConsentPreferences, DashboardData, TabId } from './types/ui';
 import { TopNav } from './components/TopNav';
 import { SidebarNav } from './components/SidebarNav';
+import { MobileBottomNav } from './components/MobileBottomNav';
+import { PageContextHeader } from './components/PageContextHeader';
 import { CompanySelectorBar } from './components/CompanySelectorBar';
 import { CompanyModal } from './components/CompanyModal';
 import { AuthModal } from './components/AuthModal';
@@ -40,9 +42,11 @@ export const App: React.FC = () => {
 
   const [reclassSummary, setReclassSummary] = useState<ReclassSummary | null>(null);
   const [simResult, setSimResult] = useState<RegimeSimResult | null>(null);
+  const [xmlDraft, setXmlDraft] = useState(DEMO_SCENARIOS[0].sampleXml);
   const [xmlResult, setXmlResult] = useState<XmlAuditResult | null>(null);
 
   const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [companyModalOpen, setCompanyModalOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [consent, setConsent] = useState<ConsentPreferences | null>(() => {
@@ -56,6 +60,20 @@ export const App: React.FC = () => {
 
   const activeScenario = DEMO_SCENARIOS.find((s) => s.id === activeScenarioId) ?? DEMO_SCENARIOS[0];
   const selectedCompany = companies.find((c) => c.id === selectedCompanyId) ?? null;
+
+  useEffect(() => {
+    setXmlDraft(activeScenario.sampleXml);
+  }, [activeScenario]);
+
+  const openAuthModal = (mode: 'login' | 'register') => {
+    setAuthMode(mode);
+    setAuthOpen(true);
+  };
+
+  const handleSelectTab = (tab: TabId) => {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  };
 
   const refreshWorkspace = useCallback(async () => {
     setDashLoading(true);
@@ -71,8 +89,7 @@ export const App: React.FC = () => {
         setDashboard(dashRes);
       } else {
         setCompanies([]);
-        const dashRes = await apiClient.getDashboard().catch(() => null);
-        setDashboard(dashRes);
+        setDashboard(null);
       }
     } finally {
       setDashLoading(false);
@@ -85,54 +102,61 @@ export const App: React.FC = () => {
 
   const handleSaveConsent = async (analytics: boolean, preferences: boolean) => {
     const next: ConsentPreferences = {
-      essential: true,
-      analytics,
-      preferences,
-      policyVersion: '2026.1',
-      updatedAt: new Date().toISOString()
+      essential: true, analytics, preferences, policyVersion: '2026.1', updatedAt: new Date().toISOString()
     };
     localStorage.setItem(CONSENT_KEY, JSON.stringify(next));
     setConsent(next);
     await apiClient.saveConsent({
-      anonId: getOrCreateAnonId(),
-      policyVersion: next.policyVersion,
-      essential: true,
-      analytics,
-      preferences
+      anonId: getOrCreateAnonId(), policyVersion: next.policyVersion, essential: true, analytics, preferences
     }).catch(() => undefined);
   };
+
+  const showContextBar = activeTab === 'reclassificador' || activeTab === 'simulador' || activeTab === 'auditor';
 
   return (
     <>
       <div className="no-print flex min-h-screen bg-[#F5F5F7] text-[#111827]">
-        <SidebarNav activeTab={activeTab} mobileOpen={mobileMenuOpen} user={user} onSelectTab={setActiveTab} onCloseMobile={() => setMobileMenuOpen(false)} />
+        <SidebarNav activeTab={activeTab} mobileOpen={mobileMenuOpen} user={user} onSelectTab={handleSelectTab} onCloseMobile={() => setMobileMenuOpen(false)} />
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          <TopNav activeTab={activeTab} user={user} onOpenMenu={() => setMobileMenuOpen(true)} onOpenAuth={() => setAuthOpen(true)} onNavigate={setActiveTab} />
+        <div className="flex min-w-0 flex-1 flex-col pb-16 lg:pb-0">
+          <TopNav activeTab={activeTab} user={user} onOpenMenu={() => setMobileMenuOpen(true)} onOpenAuth={openAuthModal} onNavigate={handleSelectTab} />
 
-          <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6">
-            <CompanySelectorBar
-              companies={companies}
-              selectedCompanyId={selectedCompanyId}
-              activeScenarioId={activeScenarioId}
-              onSelectCompany={setSelectedCompanyId}
-              onSelectScenario={setActiveScenarioId}
-              onOpenAddCompany={() => (user ? setCompanyModalOpen(true) : setAuthOpen(true))}
+          <main className="mx-auto w-full max-w-7xl flex-1 space-y-5 px-4 py-5 sm:px-6 lg:space-y-6 lg:py-6">
+            <PageContextHeader
+              activeTab={activeTab}
+              user={user}
+              selectedCompany={selectedCompany}
+              canPrintReport={Boolean(simResult)}
+              onOpenAuth={openAuthModal}
+              onOpenAddCompany={() => (user ? setCompanyModalOpen(true) : openAuthModal('register'))}
+              onLoadXmlPreset={(kind) => setXmlDraft(kind === 'nfe' ? DEMO_SCENARIOS[0].sampleXml : DEMO_SCENARIOS[1].sampleXml)}
             />
 
-            {activeTab === 'dashboard' && <DashboardOverview data={dashboard} loading={dashLoading} onNavigate={setActiveTab} />}
+            {showContextBar && (
+              <CompanySelectorBar
+                companies={companies}
+                selectedCompanyId={selectedCompanyId}
+                activeScenarioId={activeScenarioId}
+                showScenarios={activeTab === 'reclassificador' || activeTab === 'simulador'}
+                onSelectCompany={setSelectedCompanyId}
+                onSelectScenario={setActiveScenarioId}
+                onOpenAddCompany={() => (user ? setCompanyModalOpen(true) : openAuthModal('register'))}
+              />
+            )}
+
+            {activeTab === 'dashboard' && <DashboardOverview data={dashboard} loading={dashLoading} onNavigate={handleSelectTab} />}
             {activeTab === 'reclassificador' && <ReclassificadorPage companyId={selectedCompanyId} initialCsv={activeScenario.csvCatalogText} summary={reclassSummary} onSummaryChange={setReclassSummary} />}
             {activeTab === 'simulador' && <SimuladorRegimePage companyId={selectedCompanyId} preset={activeScenario.regimeInput} result={simResult} onResultChange={setSimResult} />}
-            {activeTab === 'auditor' && <AuditorXmlPage companyId={selectedCompanyId} activeXml={activeScenario.sampleXml} sampleNfeXml={DEMO_SCENARIOS[0].sampleXml} sampleNfseXml={DEMO_SCENARIOS[1].sampleXml} result={xmlResult} onResultChange={setXmlResult} />}
+            {activeTab === 'auditor' && <AuditorXmlPage companyId={selectedCompanyId} xmlDraft={xmlDraft} onXmlDraftChange={setXmlDraft} result={xmlResult} onResultChange={setXmlResult} />}
             {activeTab === 'conta' && (
               <AccountLgpdPage
                 user={user}
                 companies={companies}
-                onOpenAuth={() => setAuthOpen(true)}
-                onOpenAddCompany={() => (user ? setCompanyModalOpen(true) : setAuthOpen(true))}
+                onOpenAuth={() => openAuthModal('login')}
+                onOpenAddCompany={() => (user ? setCompanyModalOpen(true) : openAuthModal('register'))}
                 onDeleteCompany={async (id) => { await apiClient.deleteCompany(id); await refreshWorkspace(); }}
                 onLogout={async () => { await apiClient.logout(); await refreshWorkspace(); }}
-                onAccountDeleted={() => { setUser(null); setCompanies([]); setSelectedCompanyId(''); setActiveTab('dashboard'); }}
+                onAccountDeleted={() => { setUser(null); setCompanies([]); setSelectedCompanyId(''); handleSelectTab('dashboard'); }}
                 onOpenPrivacy={() => setPrivacyOpen(true)}
               />
             )}
@@ -147,10 +171,12 @@ export const App: React.FC = () => {
             </div>
           </footer>
         </div>
+
+        <MobileBottomNav activeTab={activeTab} onSelectTab={handleSelectTab} />
       </div>
 
       <PrintExecutiveReport user={user} company={selectedCompany} simResult={simResult} reclassSummary={reclassSummary} />
-      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} onSuccess={() => { void refreshWorkspace(); }} />
+      <AuthModal open={authOpen} initialMode={authMode} onClose={() => setAuthOpen(false)} onSuccess={() => { void refreshWorkspace(); }} />
       <CompanyModal open={companyModalOpen} onClose={() => setCompanyModalOpen(false)} onCreate={async (p) => { const res = await apiClient.createCompany(p); setSelectedCompanyId(res.company.id); await refreshWorkspace(); }} />
       <CookieBanner visible={!consent} onAcceptAll={() => { void handleSaveConsent(true, true); }} onEssentialOnly={() => { void handleSaveConsent(false, false); }} onOpenPreferences={() => setPrivacyOpen(true)} />
       <PrivacyModal open={privacyOpen} current={consent} onClose={() => setPrivacyOpen(false)} onSave={handleSaveConsent} />

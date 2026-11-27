@@ -64,8 +64,8 @@ export const CompanyModal: React.FC<CompanyModalProps> = ({ open, onClose, onCre
   };
 
   return (
-    <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="company-modal-title">
-      <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-xl">
+    <div className="no-print fixed inset-0 z-50 flex items-end justify-center bg-slate-900/55 p-0 backdrop-blur-md sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="company-modal-title">
+      <div className="ui-scroll-area max-h-[90dvh] w-full max-w-lg rounded-t-[32px] border border-slate-200 bg-white p-5 shadow-xl sm:rounded-[32px] sm:p-6">
         <div className="mb-4 flex items-center justify-between">
           <h2 id="company-modal-title" className="text-lg font-bold text-[#111827]">Cadastrar Cliente CNPJ</h2>
           <button type="button" onClick={onClose} aria-label="Fechar modal" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white text-[#111827]">
@@ -77,7 +77,7 @@ export const CompanyModal: React.FC<CompanyModalProps> = ({ open, onClose, onCre
           {error && <p role="alert" className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm font-medium text-red-800">{error}</p>}
           <div>
             <label htmlFor="modal-cnpj" className="mb-1 block text-sm font-semibold text-[#111827]">CNPJ</label>
-            <input id="modal-cnpj" type="text" required value={cnpj} onChange={(e) => setCnpj(formatCnpj(e.target.value))} placeholder="00.000.000/0001-00" className="min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-[#111827]" />
+            <input id="modal-cnpj" type="text" inputMode="numeric" required value={cnpj} onChange={(e) => setCnpj(formatCnpj(e.target.value))} placeholder="00.000.000/0001-00" className="min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-[#111827]" />
           </div>
           <div>
             <label htmlFor="modal-razao" className="mb-1 block text-sm font-semibold text-[#111827]">Razão Social</label>

@@ -67,38 +67,38 @@ export const AccountLgpdPage: React.FC<AccountLgpdPageProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-3xl border border-slate-200 bg-white p-6">
+    <div className="space-y-5 lg:space-y-6">
+      <section className="rounded-[28px] border border-slate-200 bg-white p-4 sm:rounded-[32px] sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold text-[#111827]">Perfil do Escritório Contábil</h2>
-            <p className="text-sm text-[#334155]">
+            <h2 className="text-base font-bold text-[#111827] sm:text-lg">Perfil do Escritório Contábil</h2>
+            <p className="text-xs text-[#334155] sm:text-sm">
               {user ? `${user.name} (${user.email}) | CRC: ${user.crcRegister || 'Não informado'}` : 'Modo avulso sem sessão autenticada.'}
             </p>
           </div>
           {user ? (
-            <button type="button" onClick={onLogout} className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-[#111827] hover:bg-slate-100">Encerrar Sessão</button>
+            <button type="button" onClick={onLogout} className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-[#111827] hover:bg-slate-100 sm:w-auto">Encerrar Sessão</button>
           ) : (
-            <button type="button" onClick={onOpenAuth} className="min-h-[44px] rounded-xl bg-[#005BB5] px-5 text-sm font-semibold text-white hover:bg-[#004994]">Entrar ou Cadastrar</button>
+            <button type="button" onClick={onOpenAuth} className="min-h-[44px] w-full rounded-xl bg-[#005BB5] px-5 text-sm font-semibold text-white hover:bg-[#004994] sm:w-auto">Entrar na Conta</button>
           )}
         </div>
       </section>
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-6">
+      <section className="rounded-[28px] border border-slate-200 bg-white p-4 sm:rounded-[32px] sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-[#111827]">Carteira de Clientes (CNPJs)</h2>
-            <p className="text-sm text-[#334155]">Empresas vinculadas ao seu escritório para histórico e laudos.</p>
+            <h2 className="text-base font-bold text-[#111827] sm:text-lg">Carteira de Clientes (CNPJs)</h2>
+            <p className="text-xs text-[#334155] sm:text-sm">Empresas vinculadas ao seu escritório para histórico e laudos.</p>
           </div>
-          <button type="button" onClick={onOpenAddCompany} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#005BB5] px-4 text-sm font-semibold text-white hover:bg-[#004994]">
+          <button type="button" onClick={onOpenAddCompany} className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-[#111827] hover:bg-slate-100 sm:w-auto">
             <PlusIcon size={18} />
             <span>Adicionar CNPJ</span>
           </button>
         </div>
 
         {companies.length === 0 ? (
-          <p className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-[#334155]">
-            Nenhum CNPJ cadastrado na conta. Clique em Adicionar CNPJ ou carregue um cenário demonstrativo.
+          <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-[#334155]">
+            Nenhum CNPJ cadastrado na conta. Clique em Adicionar CNPJ para vincular uma empresa cliente.
           </p>
         ) : (
           <div className="space-y-2.5">
@@ -108,32 +108,32 @@ export const AccountLgpdPage: React.FC<AccountLgpdPageProps> = ({
                   <p className="text-sm font-bold text-[#111827]">{c.razaoSocial}</p>
                   <p className="text-xs text-[#334155]">{formatCnpj(c.cnpj)} | UF {c.ufSigla} | {c.regimeAtual.toUpperCase()} | RBT12 {formatBrlFromCents(c.rbt12Cents)}</p>
                 </div>
-                <button type="button" onClick={() => onDeleteCompany(c.id)} className="min-h-[44px] rounded-xl border border-red-300 bg-white px-3.5 text-sm font-semibold text-red-700 hover:bg-red-50">Remover</button>
+                <button type="button" onClick={() => onDeleteCompany(c.id)} className="min-h-[44px] w-full rounded-xl border border-red-300 bg-white px-3.5 text-sm font-semibold text-red-700 hover:bg-red-50 sm:w-auto">Remover</button>
               </div>
             ))}
           </div>
         )}
       </section>
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-6">
+      <section className="rounded-[28px] border border-slate-200 bg-white p-4 sm:rounded-[32px] sm:p-6">
         <div className="flex items-center gap-2 text-[#111827]">
           <ShieldIcon size={20} />
-          <h2 className="text-lg font-bold">Direitos do Titular (LGPD Art. 18) e Consentimento</h2>
+          <h2 className="text-base font-bold sm:text-lg">Direitos do Titular (LGPD Art. 18) e Consentimento</h2>
         </div>
-        <p className="mt-1 text-sm text-[#334155]">Exporte seus registros ou solicite a eliminação definitiva dos dados pessoais e simulações.</p>
+        <p className="mt-1 text-xs text-[#334155] sm:text-sm">Exporte seus registros ou solicite a eliminação definitiva dos dados pessoais e simulações.</p>
 
         {statusMsg && <p role="status" className="mt-3 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-sm font-medium text-[#111827]">{statusMsg}</p>}
 
-        <div className="mt-4 flex flex-wrap gap-3">
-          <button type="button" disabled={busy} onClick={handleExportJson} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-[#111827] hover:bg-slate-100">
+        <div className="mt-4 flex flex-wrap gap-2.5 sm:gap-3">
+          <button type="button" disabled={busy} onClick={handleExportJson} className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-[#111827] hover:bg-slate-100 sm:w-auto">
             <DownloadIcon size={18} />
             <span>Exportar Tudo (JSON)</span>
           </button>
-          <button type="button" onClick={handleExportCompaniesCsv} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-[#111827] hover:bg-slate-100">
+          <button type="button" onClick={handleExportCompaniesCsv} className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-[#111827] hover:bg-slate-100 sm:w-auto">
             <DownloadIcon size={18} />
             <span>Exportar CNPJs (CSV)</span>
           </button>
-          <button type="button" onClick={onOpenPrivacy} className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-[#111827] hover:bg-slate-100">Preferências de Cookies</button>
+          <button type="button" onClick={onOpenPrivacy} className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-[#111827] hover:bg-slate-100 sm:w-auto">Preferências de Cookies</button>
         </div>
 
         {user && (
